@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCP — Document360</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,200;0,9..144,800;0,9..144,900;1,9..144,300;1,9..144,700;1,9..144,900&family=Geist+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0c0c0c;--paper:#EDE8DF;--acid:#C5F135;--rust:#E85B3A;
+  --ff:'Fraunces',Georgia,serif;--fm:'Geist Mono',monospace;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);}
+body{font-family:var(--fm);}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.032;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size:180px;}
+.deck{width:100vw;height:100vh;position:relative;overflow:hidden;}
+.slide{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateX(36px);
+  transition:opacity .55s cubic-bezier(.77,0,.18,1),transform .55s cubic-bezier(.77,0,.18,1);
+  display:flex;flex-direction:column;overflow:hidden;}
+.dark{background:var(--ink);}.cream{background:var(--paper);}
+.slide.active{opacity:1;pointer-events:all;transform:none;}
+.slide.exit{opacity:0;transform:translateX(-36px);}
+.s>*{opacity:0;transform:translateY(12px);transition:opacity .55s ease,transform .55s ease;}
+.slide.active .s>*:nth-child(1){opacity:1;transform:none;transition-delay:.07s}
+.slide.active .s>*:nth-child(2){opacity:1;transform:none;transition-delay:.17s}
+.slide.active .s>*:nth-child(3){opacity:1;transform:none;transition-delay:.29s}
+.slide.active .s>*:nth-child(4){opacity:1;transform:none;transition-delay:.41s}
+.slide.active .s>*:nth-child(5){opacity:1;transform:none;transition-delay:.53s}
+.slide.active .s>*:nth-child(6){opacity:1;transform:none;transition-delay:.63s}
+.slide.active .s>*:nth-child(7){opacity:1;transform:none;transition-delay:.72s}
+
+#prog-wrap{position:fixed;bottom:0;left:0;right:0;height:1px;z-index:1000;}
+#prog{height:100%;background:var(--acid);transition:width .5s cubic-bezier(.77,0,.18,1);}
+#meta{position:fixed;bottom:16px;left:0;right:0;display:flex;justify-content:space-between;
+  align-items:center;padding:0 52px;z-index:1000;pointer-events:none;}
+#ctr{font-family:var(--fm);font-size:9px;letter-spacing:.2em;color:rgba(237,232,223,.22);}
+#ctr.lgt{color:rgba(12,12,12,.25);}
+.navrow{display:flex;gap:14px;pointer-events:all;}
+.nb{background:none;border:none;cursor:pointer;font-family:var(--fm);font-size:15px;
+  color:rgba(237,232,223,.2);transition:color .2s;padding:3px;}
+.nb:hover{color:var(--acid);}
+.nb.lgt{color:rgba(12,12,12,.2);}.nb.lgt:hover{color:var(--ink);}
+.sn{position:absolute;top:38px;right:52px;font-family:var(--fm);font-size:9px;
+  letter-spacing:.2em;color:rgba(237,232,223,.18);}
+.cream .sn{color:rgba(12,12,12,.18);}
+
+/* type */
+.lbl{font-family:var(--fm);font-size:9px;letter-spacing:.22em;text-transform:uppercase;}
+.dark .lbl{color:rgba(237,232,223,.32);}.cream .lbl{color:rgba(12,12,12,.36);}
+.fh{font-family:var(--ff);font-weight:800;font-size:clamp(28px,4.2vw,50px);letter-spacing:-.025em;line-height:1.0;}
+.dark .fh{color:var(--paper);}.cream .fh{color:var(--ink);}
+.acid{color:var(--acid)!important;}
+.hr-d{border:none;border-top:1px solid rgba(237,232,223,.09);}
+.hr-l{border:none;border-top:1px solid rgba(12,12,12,.1);}
+
+/* ── S1 TITLE ── */
+#s1{padding:40px 56px;}
+#s1 .s{height:100%;display:flex;flex-direction:column;justify-content:space-between;}
+#s1 .kicker{font-family:var(--fm);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(237,232,223,.28);}
+#s1 .hero{flex:1;display:flex;flex-direction:column;justify-content:center;}
+#s1 .big{font-family:var(--ff);font-weight:900;font-size:clamp(88px,15vw,180px);line-height:.88;letter-spacing:-.04em;color:var(--paper);}
+#s1 .big em{font-style:normal;color:var(--acid);}
+#s1 .sub{font-family:var(--ff);font-weight:300;font-style:italic;font-size:clamp(16px,2vw,24px);color:rgba(237,232,223,.45);max-width:540px;margin-top:18px;line-height:1.45;}
+#s1 .foot{display:flex;justify-content:space-between;align-items:flex-end;padding-top:20px;border-top:1px solid rgba(237,232,223,.09);}
+#s1 .foot p{font-family:var(--fm);font-size:10px;color:rgba(237,232,223,.28);letter-spacing:.1em;line-height:1.9;}
+#s1 .chip{background:var(--acid);color:var(--ink);font-family:var(--fm);font-size:9px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;padding:5px 14px;border-radius:2px;}
+
+/* ── S2 WHAT IS MCP ── */
+#s2{padding:48px 60px;}
+#s2 .s{height:100%;display:flex;flex-direction:column;gap:28px;}
+#s2 .def{font-family:var(--ff);font-weight:700;font-style:italic;font-size:clamp(19px,2.6vw,32px);line-height:1.2;color:var(--paper);max-width:820px;}
+#s2 .def em{font-style:normal;color:var(--acid);}
+#s2 .bridge{display:grid;grid-template-columns:1fr 48px 1fr 48px 1fr;align-items:stretch;border:1px solid rgba(237,232,223,.09);}
+#s2 .bn{padding:22px 26px;}
+#s2 .bn.mid{border-left:1px solid rgba(237,232,223,.09);border-right:1px solid rgba(237,232,223,.09);background:rgba(197,241,53,.04);}
+#s2 .barr{display:flex;align-items:center;justify-content:center;position:relative;}
+#s2 .bl{position:absolute;left:0;right:0;height:1px;background:rgba(237,232,223,.1);}
+#s2 .bd{width:7px;height:7px;border-radius:50%;background:var(--acid);position:absolute;left:0;animation:sd 2.2s ease-in-out infinite;}
+#s2 .bd.rev{animation:sdr 2.2s ease-in-out infinite;animation-delay:.7s;}
+@keyframes sd{0%{left:0;opacity:0}8%{opacity:1}92%{opacity:1}100%{left:calc(100% - 7px);opacity:0}}
+@keyframes sdr{0%{left:calc(100% - 7px);opacity:0}8%{opacity:1}92%{opacity:1}100%{left:0;opacity:0}}
+#s2 .bn-lbl{font-family:var(--fm);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(237,232,223,.28);margin-bottom:8px;}
+#s2 .bn-lbl.g{color:rgba(197,241,53,.5);}
+#s2 .bn-t{font-family:var(--ff);font-weight:800;font-size:18px;color:var(--paper);margin-bottom:7px;}
+#s2 .bn-t.g{color:var(--acid);}
+#s2 .bn-i{font-family:var(--fm);font-size:10px;color:rgba(237,232,223,.32);line-height:2.0;}
+#s2 .three{display:grid;grid-template-columns:repeat(3,1fr);padding-top:24px;border-top:1px solid rgba(237,232,223,.09);}
+#s2 .tp{padding-right:28px;}
+#s2 .tp:not(:first-child){padding-left:28px;border-left:1px solid rgba(237,232,223,.09);}
+#s2 .tp-h{font-family:var(--fm);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--acid);margin-bottom:8px;}
+#s2 .tp-t{font-family:var(--ff);font-weight:700;font-size:15px;color:var(--paper);margin-bottom:5px;}
+#s2 .tp p{font-family:var(--fm);font-size:11px;color:rgba(237,232,223,.38);line-height:1.6;}
+
+/* ── S3 ALL 10 TOOLS ── */
+#s3{padding:48px 60px;}
+#s3 .s{height:100%;display:flex;flex-direction:column;}
+#s3 .tools-split{flex:1;display:grid;grid-template-columns:1fr 1px 1fr;margin-top:20px;}
+#s3 .tv{background:rgba(237,232,223,.08);}
+#s3 .th{padding:0 36px;}
+#s3 .th:first-child{padding-left:0;}#s3 .th:last-child{padding-right:0;}
+#s3 .th-hd{font-family:var(--fm);font-size:9px;letter-spacing:.2em;text-transform:uppercase;padding-bottom:13px;border-bottom:1px solid rgba(237,232,223,.09);}
+#s3 .dark .th-hd{color:rgba(237,232,223,.3);}
+#s3 .tr{display:flex;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid rgba(237,232,223,.07);cursor:default;transition:all .15s;}
+#s3 .tr:hover .tn{color:var(--acid);}
+#s3 .tn{font-family:var(--fm);font-size:11px;color:rgba(237,232,223,.42);flex-shrink:0;transition:color .2s;}
+#s3 .td{font-family:var(--fm);font-size:10px;color:rgba(237,232,223,.24);text-align:right;flex:1;}
+#s3 .w .tr:hover .tn{color:#ffb07a;}
+#s3 .fn{margin-top:12px;font-family:var(--fm);font-size:10px;color:rgba(237,232,223,.22);padding-top:10px;border-top:1px solid rgba(237,232,223,.07);}
+
+/* ── S4 USE CASES ── */
+#s4{padding:48px 60px;}
+#s4 .s{height:100%;display:flex;flex-direction:column;}
+#s4 .grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;margin-top:20px;border:1px solid rgba(237,232,223,.09);}
+#s4 .role{padding:24px 28px;border-bottom:1px solid rgba(237,232,223,.09);cursor:default;transition:background .2s;}
+#s4 .role:hover{background:rgba(237,232,223,.025);}
+#s4 .role:nth-child(odd){border-right:1px solid rgba(237,232,223,.09);}
+#s4 .role:nth-child(3),#s4 .role:nth-child(4){border-bottom:none;}
+#s4 .r-who{font-family:var(--fm);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(237,232,223,.28);margin-bottom:9px;}
+#s4 .r-pain{font-family:var(--ff);font-weight:700;font-style:italic;font-size:15px;color:rgba(237,232,223,.6);line-height:1.35;margin-bottom:12px;padding-bottom:11px;border-bottom:1px solid rgba(237,232,223,.08);}
+#s4 .r-list{list-style:none;}
+#s4 .r-list li{font-family:var(--fm);font-size:11px;color:rgba(237,232,223,.36);padding:4px 0;display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid rgba(237,232,223,.06);}
+#s4 .r-list li:last-child{border-bottom:none;}
+#s4 .r-list li::before{content:'→';color:var(--acid);flex-shrink:0;}
+
+/* ── S5 DEMO (CREAM) ── */
+#s5{padding:0;}
+#s5 .s{height:100%;display:grid;grid-template-columns:1fr 1fr;}
+#s5 .left{padding:52px 52px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid rgba(12,12,12,.1);}
+#s5 .right{padding:40px 48px;display:flex;flex-direction:column;}
+#s5 .badge{display:inline-flex;align-items:center;gap:9px;background:var(--ink);color:var(--paper);font-family:var(--fm);font-size:9px;letter-spacing:.2em;text-transform:uppercase;padding:6px 16px;border-radius:2px;margin-bottom:22px;width:fit-content;}
+#s5 .dot{width:6px;height:6px;border-radius:50%;background:var(--rust);animation:bl 1.2s ease-in-out infinite;}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.15}}
+#s5 .dt{font-family:var(--ff);font-weight:900;font-size:clamp(36px,5.5vw,62px);color:var(--ink);letter-spacing:-.03em;line-height:.92;margin-bottom:18px;}
+#s5 .ds{font-family:var(--fm);font-size:12px;color:rgba(12,12,12,.46);line-height:1.7;max-width:300px;}
+#s5 .sc-h{font-family:var(--fm);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(12,12,12,.3);padding-bottom:13px;margin-bottom:0;}
+#s5 .sc{flex:1;display:flex;flex-direction:column;justify-content:space-around;}
+#s5 .sci{padding:14px 0;border-top:1px solid rgba(12,12,12,.1);}
+#s5 .sci:last-child{border-bottom:1px solid rgba(12,12,12,.1);}
+#s5 .sc-lbl{font-family:var(--fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(160,70,0,.65);margin-bottom:6px;}
+#s5 .sc-txt{font-family:var(--ff);font-weight:700;font-style:italic;font-size:15px;color:var(--ink);line-height:1.3;margin-bottom:5px;}
+#s5 .sc-t{font-family:var(--fm);font-size:9px;color:rgba(12,12,12,.35);letter-spacing:.05em;}
+#s5 .sc-t span{color:rgba(12,12,12,.55);}
+
+/* ── S6 PROMPT GUIDE ── */
+#s6{padding:48px 60px;}
+#s6 .s{height:100%;display:flex;flex-direction:column;}
+#s6 .list{flex:1;display:flex;flex-direction:column;justify-content:center;}
+#s6 .pi{display:grid;grid-template-columns:160px 1fr;border-top:1px solid rgba(237,232,223,.09);padding:17px 0;}
+#s6 .pi:last-child{border-bottom:1px solid rgba(237,232,223,.09);}
+#s6 .pc{font-family:var(--fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(237,232,223,.28);padding-top:2px;}
+#s6 .pq{font-family:var(--ff);font-weight:300;font-style:italic;font-size:clamp(14px,1.7vw,18px);color:var(--paper);line-height:1.45;margin-bottom:7px;}
+#s6 .pw{font-family:var(--fm);font-size:10px;color:rgba(237,232,223,.3);line-height:1.5;}
+#s6 .pw b{color:var(--acid);font-weight:400;}
+
+/* ── S7 MCP vs API ── */
+#s7{padding:48px 60px;}
+#s7 .s{height:100%;display:flex;flex-direction:column;}
+#s7 table{width:100%;border-collapse:collapse;margin-top:22px;}
+#s7 th{font-family:var(--fm);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(237,232,223,.3);padding:12px 18px;text-align:left;border-bottom:1px solid rgba(237,232,223,.12);}
+#s7 th:first-child{width:32%;padding-left:0;}
+#s7 td{padding:14px 18px;border-bottom:1px solid rgba(237,232,223,.07);font-family:var(--fm);font-size:11px;vertical-align:top;}
+#s7 td:first-child{padding-left:0;font-family:var(--ff);font-weight:700;font-style:italic;font-size:14px;color:rgba(237,232,223,.82);}
+#s7 td.yes{color:var(--acid);}#s7 td.no{color:rgba(237,232,223,.25);}#s7 td.api{color:rgba(237,232,223,.55);}
+#s7 tr:last-child td{border-bottom:none;}
+#s7 .rbox{margin-top:22px;padding:16px 20px;border-left:2px solid var(--acid);background:rgba(197,241,53,.04);}
+#s7 .rbox-h{font-family:var(--fm);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--acid);margin-bottom:7px;}
+#s7 .rbox p{font-family:var(--fm);font-size:11px;color:rgba(237,232,223,.4);line-height:1.65;}
+
+/* ── S8 CONNECT ── */
+#s8{padding:48px 60px;}
+#s8 .s{height:100%;display:flex;flex-direction:column;}
+#s8 .cw{flex:1;display:grid;grid-template-columns:160px 1fr;border:1px solid rgba(237,232,223,.09);margin-top:20px;}
+#s8 .tabs{border-right:1px solid rgba(237,232,223,.09);}
+#s8 .tab{padding:17px 20px;border-bottom:1px solid rgba(237,232,223,.09);cursor:pointer;transition:background .2s;}
+#s8 .tab:last-child{border-bottom:none;}
+#s8 .tab:hover{background:rgba(237,232,223,.025);}
+#s8 .tab.on{background:rgba(197,241,53,.05);}
+#s8 .tab-n{font-family:var(--ff);font-weight:700;font-size:15px;color:rgba(237,232,223,.35);transition:color .2s;}
+#s8 .tab.on .tab-n{color:var(--acid);}
+#s8 .tab-s{font-family:var(--fm);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(237,232,223,.2);margin-top:3px;}
+#s8 .panel{display:none;padding:24px 32px;flex-direction:column;}
+#s8 .panel.on{display:flex;}
+#s8 .cs{display:flex;align-items:flex-start;gap:15px;padding:12px 0;border-bottom:1px solid rgba(237,232,223,.07);}
+#s8 .cs:last-of-type{border-bottom:none;}
+#s8 .csn{font-family:var(--fm);font-size:9px;color:var(--acid);flex-shrink:0;padding-top:2px;min-width:16px;}
+#s8 .cst{font-family:var(--fm);font-size:12px;color:rgba(237,232,223,.52);line-height:1.55;}
+#s8 .cst code{color:var(--acid);background:rgba(197,241,53,.08);padding:1px 5px;border-radius:2px;font-size:10px;}
+#s8 .warn{margin-top:12px;padding:9px 13px;border-left:2px solid rgba(232,91,58,.4);font-family:var(--fm);font-size:10px;color:rgba(232,91,58,.65);line-height:1.6;}
+
+/* ── S9 RATE LIMITS ── */
+#s9{padding:52px 64px;}
+#s9 .s{height:100%;display:flex;flex-direction:column;justify-content:center;gap:40px;}
+#s9 .plans{display:grid;grid-template-columns:1fr 1px 1fr 1px 1fr;}
+#s9 .pv{background:rgba(237,232,223,.08);}
+#s9 .plan{padding:0 48px;}
+#s9 .plan:first-child{padding-left:0;}#s9 .plan:last-child{padding-right:0;}
+#s9 .pn-lbl{font-family:var(--fm);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(237,232,223,.3);margin-bottom:13px;}
+#s9 .pn-num{font-family:var(--ff);font-weight:900;font-size:clamp(60px,9vw,96px);line-height:.9;letter-spacing:-.04em;color:var(--paper);margin-bottom:9px;}
+#s9 .pn-num.na{font-size:clamp(30px,5vw,46px);color:rgba(237,232,223,.22);font-weight:300;}
+#s9 .pn-num.hi{color:var(--acid);}
+#s9 .pn-u{font-family:var(--fm);font-size:10px;color:rgba(237,232,223,.28);margin-bottom:5px;}
+#s9 .pn-tag{font-family:var(--fm);font-size:9px;color:var(--acid);letter-spacing:.1em;}
+#s9 .pn-tag.r{color:var(--rust);}
+#s9 .notes{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(237,232,223,.09);padding-top:26px;}
+#s9 .nc{padding-right:32px;}
+#s9 .nc:not(:first-child){padding-left:32px;border-left:1px solid rgba(237,232,223,.09);}
+#s9 .nc-h{font-family:var(--fm);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(237,232,223,.28);margin-bottom:8px;}
+#s9 .nc p{font-family:var(--fm);font-size:11px;color:rgba(237,232,223,.36);line-height:1.6;}
+
+/* ── S10 GAPS & QUESTIONS ── */
+#s10{padding:48px 60px;}
+#s10 .s{height:100%;display:flex;flex-direction:column;}
+#s10 .two{display:grid;grid-template-columns:1fr 1px 1fr;flex:1;margin-top:20px;}
+#s10 .col{padding:0 34px;}
+#s10 .col:first-child{padding-left:0;}#s10 .col:last-child{padding-right:0;}
+#s10 .cv{background:rgba(237,232,223,.08);}
+#s10 .ch{font-family:var(--fm);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(237,232,223,.3);padding-bottom:13px;border-bottom:1px solid rgba(237,232,223,.09);}
+#s10 .gi{display:flex;align-items:flex-start;gap:13px;padding:15px 0;border-bottom:1px solid rgba(237,232,223,.07);}
+#s10 .gn{font-family:var(--fm);font-size:9px;color:var(--acid);min-width:16px;flex-shrink:0;padding-top:2px;}
+#s10 .gt{font-family:var(--ff);font-weight:700;font-size:13px;color:var(--paper);margin-bottom:4px;}
+#s10 .gd{font-family:var(--fm);font-size:11px;color:rgba(237,232,223,.35);line-height:1.55;}
+#s10 .fi{padding:15px 0;border-bottom:1px solid rgba(237,232,223,.07);}
+#s10 .fq{font-family:var(--ff);font-weight:700;font-size:13px;color:var(--paper);margin-bottom:4px;}
+#s10 .fa{font-family:var(--fm);font-size:11px;color:rgba(237,232,223,.35);line-height:1.55;}
+
+/* ── S11 CLOSE (CREAM) ── */
+#s11{padding:0;}
+#s11 .s{height:100%;display:flex;flex-direction:column;}
+#s11 .main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:56px 64px;}
+#s11 .ask{font-family:var(--ff);font-weight:900;font-size:clamp(36px,6vw,72px);color:var(--ink);letter-spacing:-.03em;line-height:.95;margin-bottom:20px;}
+#s11 .ask-s{font-family:var(--fm);font-size:12px;color:rgba(12,12,12,.45);line-height:1.7;max-width:460px;margin-bottom:30px;}
+#s11 .links{display:flex;gap:14px;flex-wrap:wrap;}
+#s11 .lnk{font-family:var(--fm);font-size:10px;color:rgba(12,12,12,.45);text-decoration:none;letter-spacing:.06em;border-bottom:1px solid rgba(12,12,12,.18);padding-bottom:1px;transition:color .2s;}
+#s11 .lnk:hover{color:var(--ink);}
+#s11 .foot{padding:22px 64px;border-top:1px solid rgba(12,12,12,.1);display:flex;justify-content:space-between;align-items:center;}
+#s11 .stats{display:flex;gap:40px;}
+#s11 .stn{font-family:var(--ff);font-weight:900;font-size:28px;color:var(--ink);letter-spacing:-.02em;}
+#s11 .stl{font-family:var(--fm);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(12,12,12,.32);margin-top:2px;}
+</style>
+</head>
+<body>
+<div id="prog-wrap"><div id="prog"></div></div>
+<div id="meta">
+  <span id="ctr">01 / 11</span>
+  <div class="navrow">
+    <button class="nb" onclick="go(-1)">←</button>
+    <button class="nb" onclick="go(1)">→</button>
+  </div>
+</div>
+<div class="deck">
+
+<!-- 01 TITLE -->
+<div class="slide dark active" id="s1">
+  <div class="sn">01</div>
+  <div class="s">
+    <div class="kicker">Knowledge Sharing &nbsp;·&nbsp; Document360 &nbsp;·&nbsp; MCP</div>
+    <div class="hero">
+      <div class="big">MCP in<br>Doc<em>360</em></div>
+      <div class="sub">Model Context Protocol — what it is, what it can do, how to connect it, and where it's heading.</div>
+    </div>
+    <div class="foot">
+      <p>Includes: concept &nbsp;·&nbsp; all 10 tools &nbsp;·&nbsp; live demo &nbsp;·&nbsp; prompts &nbsp;·&nbsp; open Q&A</p>
+      <div class="chip">MCP Overview</div>
+    </div>
+  </div>
+</div>
+
+<!-- 02 WHAT IS MCP -->
+<div class="slide dark" id="s2">
+  <div class="sn">02</div>
+  <div class="s">
+    <div class="lbl">Core concept</div>
+    <div class="def">MCP is an <em>open standard</em> that lets AI assistants connect to external systems — like Document360 — and interact with live, structured content instead of relying on training data alone.</div>
+    <div class="bridge">
+      <div class="bn">
+        <div class="bn-lbl">The AI assistant</div>
+        <div class="bn-t">Claude · ChatGPT<br>Copilot · Cursor</div>
+        <div class="bn-i">Sends structured requests.<br>Receives structured data.<br>Decides which tool to call.</div>
+      </div>
+      <div class="barr"><div class="bl"></div><div class="bd"></div></div>
+      <div class="bn mid">
+        <div class="bn-lbl g">The bridge</div>
+        <div class="bn-t g">MCP Server</div>
+        <div class="bn-i">Defined tools &amp; schemas.<br>OAuth authentication.<br>RBAC fully enforced.</div>
+      </div>
+      <div class="barr"><div class="bl"></div><div class="bd rev"></div></div>
+      <div class="bn">
+        <div class="bn-lbl">Your knowledge base</div>
+        <div class="bn-t">Document360</div>
+        <div class="bn-i">Articles · Categories<br>Versions · Languages<br>Live — not cached.</div>
+      </div>
+    </div>
+    <div class="three">
+      <div class="tp">
+        <div class="tp-h">Universal connector</div>
+        <div class="tp-t">One protocol, any AI</div>
+        <p>Instead of a custom integration per AI tool, MCP is a single standard. Any MCP-compatible assistant connects the same way.</p>
+      </div>
+      <div class="tp">
+        <div class="tp-h">Governed access</div>
+        <div class="tp-t">Tied to your login, not a service key</div>
+        <p>OAuth binds the session to the authenticated user. The AI sees exactly what that user can see — draft visibility, RBAC, version rules all apply.</p>
+      </div>
+      <div class="tp">
+        <div class="tp-h">Multi-step reasoning</div>
+        <div class="tp-t">Chain actions in one prompt</div>
+        <p>The AI can search, retrieve, and update in sequence from a single instruction. You don't manage the steps — it does.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 03 ALL 10 TOOLS -->
+<div class="slide dark" id="s3">
+  <div class="sn">03</div>
+  <div class="s" style="height:100%">
+    <div class="lbl">The toolkit</div>
+    <div class="fh" style="margin-top:8px;">5 ways to read. 5 ways to write.</div>
+    <div class="tools-split">
+      <div class="th">
+        <div class="th-hd" style="color:rgba(237,232,223,.3);">Search &amp; Retrieval</div>
+        <div class="tr"><div class="tn">mcp-search</div><div class="td">Semantic search across all versions or a specific one</div></div>
+        <div class="tr"><div class="tn">mcp-get-article</div><div class="td">Full article by ID or URL — published or draft</div></div>
+        <div class="tr"><div class="tn">mcp-get-categories</div><div class="td">Complete category hierarchy for a selected version</div></div>
+        <div class="tr"><div class="tn">mcp-get-category</div><div class="td">Deep detail on one category — subcategories, articles</div></div>
+        <div class="tr"><div class="tn">mcp-get-project-versions</div><div class="td">All version identifiers for precise version-aware ops</div></div>
+      </div>
+      <div class="tv"></div>
+      <div class="th w">
+        <div class="th-hd" style="color:rgba(237,232,223,.22);">Write Operations</div>
+        <div class="tr"><div class="tn">mcp-create-article</div><div class="td">New article in a category — always created as draft</div></div>
+        <div class="tr"><div class="tn">mcp-update-article</div><div class="td">Partial edit — change one section, leave the rest intact</div></div>
+        <div class="tr"><div class="tn">mcp-create-category</div><div class="td">New category or nested subcategory in any version</div></div>
+        <div class="tr"><div class="tn">mcp-update-category</div><div class="td">Rename, reorder, or change visibility of a category</div></div>
+        <div class="tr"><div class="tn">mcp-update-category-content</div><div class="td">Refresh Page or Index category intro text only</div></div>
+      </div>
+    </div>
+    <div class="fn">Write operations always create drafts — nothing auto-publishes. &nbsp;·&nbsp; Tools can be chained: search → retrieve → update in a single prompt. &nbsp;·&nbsp; Write ops require the authenticated user to have write permissions.</div>
+  </div>
+</div>
+
+<!-- 04 USE CASES BY ROLE -->
+<div class="slide dark" id="s4">
+  <div class="sn">04</div>
+  <div class="s" style="height:100%">
+    <div class="lbl">Real-world impact</div>
+    <div class="fh" style="margin-top:8px;">Who it helps, and how.</div>
+    <div class="grid">
+      <div class="role">
+        <div class="r-who">Technical Writers</div>
+        <div class="r-pain">"I need to update 12 articles after a rebrand without switching between 4 tabs."</div>
+        <ul class="r-list">
+          <li>Fetch related articles before drafting — all context in one session</li>
+          <li>Audit for outdated terminology across all versions at once</li>
+          <li>Update a specific section without touching the rest of the article</li>
+        </ul>
+      </div>
+      <div class="role">
+        <div class="r-who">Developers</div>
+        <div class="r-pain">"I need version-accurate API docs while coding without leaving my IDE."</div>
+        <ul class="r-list">
+          <li>Pull full articles inside Cursor IDE — no browser tab needed</li>
+          <li>Retrieve version-specific docs, not AI-guessed answers</li>
+          <li>Draft documentation for new endpoints directly from code context</li>
+        </ul>
+      </div>
+      <div class="role">
+        <div class="r-who">Product Managers</div>
+        <div class="r-pain">"We're releasing next week. Are the docs correct across all versions?"</div>
+        <ul class="r-list">
+          <li>Compare how features are described across releases</li>
+          <li>Identify documentation gaps before launch, not after</li>
+          <li>Generate structured summaries for team alignment</li>
+        </ul>
+      </div>
+      <div class="role">
+        <div class="r-who">Support Engineers</div>
+        <div class="r-pain">"A customer's asking about something we get weekly. Do we have a doc?"</div>
+        <ul class="r-list">
+          <li>Search the KB from inside the AI assistant — no tab switching</li>
+          <li>If a gap exists, draft an article from the conversation context</li>
+          <li>Share the article URL with the customer in the same session</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 05 DEMO (CREAM) -->
+<div class="slide cream" id="s5">
+  <div class="sn">05</div>
+  <div class="s">
+    <div class="left">
+      <div class="badge"><div class="dot"></div>Live Demo</div>
+      <div class="dt">Watch it work.</div>
+      <div class="ds">We'll run four prompts against a real project. Note which tools the AI calls automatically — and flag anything that surprises you.</div>
+    </div>
+    <div class="right">
+      <div class="sc-h">What we're running</div>
+      <div class="sc">
+        <div class="sci">
+          <div class="sc-lbl">Demo 01 &nbsp;·&nbsp; Search</div>
+          <div class="sc-txt">"Search for everything related to SSO setup. Show what's covered and flag any gaps."</div>
+          <div class="sc-t">Tools: <span>mcp-search</span></div>
+        </div>
+        <div class="sci">
+          <div class="sc-lbl">Demo 02 &nbsp;·&nbsp; Retrieve + Rewrite</div>
+          <div class="sc-txt">"Fetch the Getting Started article and rewrite the introduction for a non-technical reader."</div>
+          <div class="sc-t">Tools: <span>mcp-get-article → mcp-update-article</span></div>
+        </div>
+        <div class="sci">
+          <div class="sc-lbl">Demo 03 &nbsp;·&nbsp; Structure Audit</div>
+          <div class="sc-txt">"Show me the full category structure for version 3.0. Tell me which sections have fewer than 3 articles."</div>
+          <div class="sc-t">Tools: <span>mcp-get-categories → mcp-get-category</span></div>
+        </div>
+        <div class="sci">
+          <div class="sc-lbl">Demo 04 &nbsp;·&nbsp; Bulk Update</div>
+          <div class="sc-txt">"Find every article that mentions the Starter plan. Show me what you'd change before updating anything."</div>
+          <div class="sc-t">Tools: <span>mcp-search → mcp-update-article</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 06 PROMPT GUIDE -->
+<div class="slide dark" id="s6">
+  <div class="sn">06</div>
+  <div class="s" style="height:100%">
+    <div class="lbl">Prompt guide</div>
+    <div class="fh" style="margin-top:8px;">Patterns that work — and why.</div>
+    <div class="list">
+      <div class="pi">
+        <div class="pc">Search before creating</div>
+        <div>
+          <div class="pq">"Search for articles on [topic]. If nothing covers [specific angle], create a draft in [category]."</div>
+          <div class="pw"><b>Why:</b> Prevents duplicate content. AI checks first and only creates if the gap is real.</div>
+        </div>
+      </div>
+      <div class="pi">
+        <div class="pc">Safe edit</div>
+        <div>
+          <div class="pq">"Fetch [article]. Update only the [section] to reflect [change]. Don't touch anything else."</div>
+          <div class="pw"><b>Why:</b> Scopes the write precisely. Without this, the AI may reformat sections you didn't ask it to touch.</div>
+        </div>
+      </div>
+      <div class="pi">
+        <div class="pc">Review before writing</div>
+        <div>
+          <div class="pq">"Find every article that mentions [X]. Show me what you plan to change before making any updates."</div>
+          <div class="pw"><b>Why:</b> Adds a review gate before bulk writes. Essential for pricing, branding, or version-name changes.</div>
+        </div>
+      </div>
+      <div class="pi">
+        <div class="pc">Version-specific</div>
+        <div>
+          <div class="pq">"Find all articles in version 3.0 that mention [feature]." or "Search only in the latest version."</div>
+          <div class="pw"><b>Why:</b> Default search spans all versions. Specifying one prevents results from old releases polluting the answer.</div>
+        </div>
+      </div>
+      <div class="pi">
+        <div class="pc">Pre-release audit</div>
+        <div>
+          <div class="pq">"We're releasing v4 next week. Search for all articles referencing v3 features, list which need updating, then update the top 3."</div>
+          <div class="pw"><b>Why:</b> Combines audit + prioritisation + action in one chain. Real multi-step MCP workflow.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 07 MCP vs API -->
+<div class="slide dark" id="s7">
+  <div class="sn">07</div>
+  <div class="s">
+    <div class="lbl">Architecture</div>
+    <div class="fh" style="margin-top:8px;">MCP or Standard API — when to use which.</div>
+    <table>
+      <thead>
+        <tr><th>Situation</th><th style="color:var(--acid)">Use MCP</th><th>Use Standard API</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Search, retrieve, create, or update content</td><td class="yes">Start here — all 10 tools cover this</td><td class="no">—</td></tr>
+        <tr><td>Agent needs to chain multiple steps in one prompt</td><td class="yes">Built for this. Search → read → update natively.</td><td class="no">—</td></tr>
+        <tr><td>Role-based visibility matters (drafts, restricted content)</td><td class="yes">OAuth carries full user context. RBAC enforced.</td><td class="no">API token has no portal-level user context</td></tr>
+        <tr><td>Bulk export, webhooks, advanced filter parameters</td><td class="no">—</td><td class="api">Not in MCP's 10 tools. Go direct.</td></tr>
+        <tr><td>Cron jobs, pipelines, scheduled background automation</td><td class="no">—</td><td class="api">No benefit from tool discovery. Simpler direct call.</td></tr>
+        <tr><td>Precise pagination, retry logic, streaming payloads</td><td class="no">—</td><td class="api">Full control levers not available in MCP abstractions.</td></tr>
+      </tbody>
+    </table>
+    <div class="rbox">
+      <div class="rbox-h">Practical rule</div>
+      <p>Start with MCP. Fall back to the Standard API only for operations outside its 10 tools or for deterministic background automation. Both interfaces talk to the same underlying knowledge base and can be mixed in the same workflow.</p>
+    </div>
+  </div>
+</div>
+
+<!-- 08 CONNECT -->
+<div class="slide dark" id="s8">
+  <div class="sn">08</div>
+  <div class="s" style="height:100%">
+    <div class="lbl">Getting connected</div>
+    <div class="fh" style="margin-top:8px;">How to connect your AI assistant.</div>
+    <div class="cw">
+      <div class="tabs">
+        <div class="tab on" onclick="showTab('claude',this)"><div class="tab-n">Claude</div><div class="tab-s">MCP URL</div></div>
+        <div class="tab" onclick="showTab('chatgpt',this)"><div class="tab-n">ChatGPT</div><div class="tab-s">MCP URL</div></div>
+        <div class="tab" onclick="showTab('cursor',this)"><div class="tab-n">Cursor</div><div class="tab-s">JSON Config</div></div>
+        <div class="tab" onclick="showTab('copilot',this)"><div class="tab-n">Copilot</div><div class="tab-s">OAuth 2.0</div></div>
+      </div>
+      <div>
+        <div class="panel on" id="p-claude">
+          <div class="cs"><div class="csn">01</div><div class="cst"><code>Settings → Connectors → Add → Custom</code></div></div>
+          <div class="cs"><div class="csn">02</div><div class="cst">Select <code>Web</code> or <code>Desktop</code>. If blocked, contact your org admin to enable custom connectors.</div></div>
+          <div class="cs"><div class="csn">03</div><div class="cst">Name it (e.g. <code>Document360 MCP</code>). Paste the MCP Server URL from Document360 → AI Settings → MCP.</div></div>
+          <div class="cs"><div class="csn">04</div><div class="cst"><code>Personal Settings</code> → find the connector → click <code>Connect</code>.</div></div>
+          <div class="cs"><div class="csn">05</div><div class="cst">Redirected to Document360 → choose project → confirm checkbox → <code>Continue</code>. Done.</div></div>
+          <div class="warn">Requires Claude Pro or Team plan. Free accounts do not support custom connectors.</div>
+        </div>
+        <div class="panel" id="p-chatgpt">
+          <div class="cs"><div class="csn">01</div><div class="cst"><code>Settings → Apps → Advanced Settings</code> → enable Developer mode.</div></div>
+          <div class="cs"><div class="csn">02</div><div class="cst"><code>Create app</code> → enter name → paste MCP Server URL → Auth: <code>OAuth</code>.</div></div>
+          <div class="cs"><div class="csn">03</div><div class="cst">Click <code>Advanced settings</code> in side panel → scroll to bottom → <strong>uncheck OIDC enabled</strong> → Create.</div></div>
+          <div class="cs"><div class="csn">04</div><div class="cst">Redirected to Document360 → choose project → confirm → <code>Continue</code>.</div></div>
+          <div class="cs"><div class="csn">05</div><div class="cst">In any chat, type <code>/</code> and select the Document360 connector to activate it.</div></div>
+          <div class="warn">Requires ChatGPT Plus or above with Developer mode enabled.</div>
+        </div>
+        <div class="panel" id="p-cursor">
+          <div class="cs"><div class="csn">01</div><div class="cst"><code>Settings → Tools & MCP → Add new MCP server</code>.</div></div>
+          <div class="cs"><div class="csn">02</div><div class="cst">Paste the full <code>JSON configuration</code> from Document360 → AI Settings → MCP → Get details.</div></div>
+          <div class="cs"><div class="csn">03</div><div class="cst">Save → return to <code>Tools & MCP</code> → locate the server → click <code>Connect</code>.</div></div>
+          <div class="cs"><div class="csn">04</div><div class="cst">Redirected to Document360 → choose project → confirm → <code>Continue</code>.</div></div>
+          <div class="warn">Cursor requires the full JSON config, not just the URL. Get it from Document360 → AI Settings → MCP → Get details.</div>
+        </div>
+        <div class="panel" id="p-copilot">
+          <div class="cs"><div class="csn">01</div><div class="cst"><code>Agents → Create blank agent</code> → enter name → Create.</div></div>
+          <div class="cs"><div class="csn">02</div><div class="cst">Inside agent → <code>Tools tab → Add a tool → Model Context Protocol</code>.</div></div>
+          <div class="cs"><div class="csn">03</div><div class="cst">Enter name, description (30+ chars), paste MCP URL → Auth: <code>OAuth 2.0</code> → Dynamic discovery → Create.</div></div>
+          <div class="cs"><div class="csn">04</div><div class="cst">Connection shows "Not connected" → click → <code>Create new connection → Create</code>.</div></div>
+          <div class="cs"><div class="csn">05</div><div class="cst">Redirected to Document360 → choose project → confirm → <code>Continue</code>.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 09 RATE LIMITS -->
+<div class="slide dark" id="s9">
+  <div class="sn">09</div>
+  <div class="s">
+    <div class="lbl">Rate limits</div>
+    <div class="fh" style="margin-top:8px;">The actual numbers, by plan.</div>
+    <div class="plans">
+      <div class="plan">
+        <div class="pn-lbl">Standard</div>
+        <div class="pn-num na">N/A</div>
+        <div class="pn-u">API access not available</div>
+        <div class="pn-tag r">MCP requires API access</div>
+      </div>
+      <div class="pv"></div>
+      <div class="plan">
+        <div class="pn-lbl">Professional &amp; Business</div>
+        <div class="pn-num">60</div>
+        <div class="pn-u">requests / minute</div>
+        <div class="pn-tag">per api_token</div>
+      </div>
+      <div class="pv"></div>
+      <div class="plan">
+        <div class="pn-lbl">Enterprise, Enterprise+ &amp; Trial</div>
+        <div class="pn-num hi">100</div>
+        <div class="pn-u">requests / minute</div>
+        <div class="pn-tag">per api_token</div>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="nc">
+        <div class="nc-h">Per token, not per user</div>
+        <p>If your team shares one api_token, all MCP calls from all users count toward a single bucket. Each user should ideally have their own token.</p>
+      </div>
+      <div class="nc">
+        <div class="nc-h">When throttling happens</div>
+        <p>Frequent automated prompts, parallel searches across versions, and bulk create/update operations in short bursts will hit the limit. Space them out.</p>
+      </div>
+      <div class="nc">
+        <div class="nc-h">Best practices</div>
+        <p>Break large workflows into smaller prompt sequences. Reuse retrieved category or article context instead of re-fetching. Avoid repeated parallel searches.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 10 GAPS & QUESTIONS -->
+<div class="slide dark" id="s10">
+  <div class="sn">10</div>
+  <div class="s" style="height:100%">
+    <div class="lbl">Open discussion</div>
+    <div class="fh" style="margin-top:8px;">What the docs don't cover yet + common questions.</div>
+    <div class="two">
+      <div class="col">
+        <div class="ch">Documentation gaps worth noting</div>
+        <div class="gi"><div class="gn">01</div><div><div class="gt">Re-authentication flow</div><div class="gd">What happens when an OAuth token expires mid-session? Reconnection steps and whether sessions fail gracefully are not documented.</div></div></div>
+        <div class="gi"><div class="gn">02</div><div><div class="gt">Multi-project connectivity</div><div class="gd">Can one AI assistant connect to two Document360 projects simultaneously? No documentation covers this scenario.</div></div></div>
+        <div class="gi"><div class="gn">03</div><div><div class="gt">Claude Code (CLI) setup</div><div class="gd">The MCP vs API article references Claude Code by name but provides no setup steps for it. Gap between docs and coverage.</div></div></div>
+        <div class="gi"><div class="gn">04</div><div><div class="gt">No MCP activity / audit trail</div><div class="gd">When AI writes or edits via MCP, there's no guidance on distinguishing those changes in Document360's revision history.</div></div></div>
+      </div>
+      <div class="cv"></div>
+      <div class="col">
+        <div class="ch">Questions that typically come up</div>
+        <div class="fi"><div class="fq">Does MCP work on free plans?</div><div class="fa">Claude custom connectors require Pro or Team. ChatGPT needs Plus with Developer mode. Check your plan before trying to connect.</div></div>
+        <div class="fi"><div class="fq">Can the AI see unpublished or draft articles?</div><div class="fa">Yes — if the authenticated user has permission to see drafts. MCP inherits that user's RBAC level exactly.</div></div>
+        <div class="fi"><div class="fq">Will the AI publish articles without review?</div><div class="fa">Never. All write operations create drafts. Nothing goes live until someone manually publishes inside Document360.</div></div>
+        <div class="fi"><div class="fq">Can MCP and the Standard API be used in one workflow?</div><div class="fa">Yes. They access the same KB. Use MCP for agentic reasoning steps; use the API for batch, pipelines, or unsupported operations.</div></div>
+        <div class="fi"><div class="fq">What if the AI edits the wrong article?</div><div class="fa">Document360's revision history has the change — you can revert. Use "show me what you plan to change before updating" in your prompt to review first.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 11 CLOSE (CREAM) -->
+<div class="slide cream" id="s11">
+  <div class="sn">11</div>
+  <div class="s">
+    <div class="main">
+      <div class="ask">Your KB, live.<br>Your AI, connected.</div>
+      <div class="ask-s">MCP turns Document360 from a static website into a live system that AI assistants can reason about, write to, and keep accurate — within your existing governance model.</div>
+      <div class="links">
+        <a class="lnk" href="https://docs.document360.com/docs/mcp" target="_blank">MCP Overview</a>
+        <a class="lnk" href="https://docs.document360.com/docs/mcp-tools" target="_blank">Supported Tools</a>
+        <a class="lnk" href="https://docs.document360.com/docs/mcp-prompt-guide" target="_blank">Prompt Guide</a>
+        <a class="lnk" href="https://docs.document360.com/docs/mcp-use-cases" target="_blank">Use Cases</a>
+        <a class="lnk" href="https://docs.document360.com/docs/mcp-vs-api" target="_blank">MCP vs API</a>
+      </div>
+    </div>
+    <div class="foot">
+      <div class="stats">
+        <div><div class="stn">10</div><div class="stl">MCP Tools</div></div>
+        <div><div class="stn">4</div><div class="stl">AI Assistants</div></div>
+        <div><div class="stn">100</div><div class="stl">Req/min Enterprise</div></div>
+        <div><div class="stn">0</div><div class="stl">Auto-published articles</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+const slides=document.querySelectorAll('.slide');
+const total=slides.length;
+let cur=0,busy=false;
+function updateUI(){
+  document.getElementById('ctr').textContent=String(cur+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+  document.getElementById('prog').style.width=((cur+1)/total*100)+'%';
+  const lgt=slides[cur].classList.contains('cream');
+  document.getElementById('ctr').className=lgt?'lgt':'';
+  document.querySelectorAll('.nb').forEach(b=>{b.className='nb'+(lgt?' lgt':'');});
+}
+function go(dir){
+  if(busy)return;const next=cur+dir;
+  if(next<0||next>=total)return;
+  busy=true;
+  const from=slides[cur],to=slides[next];
+  from.classList.remove('active');
+  from.style.cssText=`transform:translateX(${dir>0?'-36px':'36px'});opacity:0;transition:opacity .4s ease,transform .4s ease`;
+  cur=next;
+  to.style.cssText=`transform:translateX(${dir>0?'36px':'-36px'});opacity:0;transition:none`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    to.style.cssText='transform:none;opacity:1;transition:opacity .55s cubic-bezier(.77,0,.18,1),transform .55s cubic-bezier(.77,0,.18,1)';
+    to.classList.add('active');updateUI();
+    setTimeout(()=>{from.style.cssText='';busy=false;},560);
+  }));
+}
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown',' '].includes(e.key)){e.preventDefault();go(1);}
+  if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();go(-1);}
+});
+let tx=0;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;});
+document.addEventListener('touchend',e=>{const d=tx-e.changedTouches[0].clientX;if(Math.abs(d)>50)go(d>0?1:-1);});
+function showTab(id,el){
+  document.querySelectorAll('#s8 .tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('#s8 .panel').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');document.getElementById('p-'+id).classList.add('on');
+}
+updateUI();
+</script>
+</body>
+</html>
